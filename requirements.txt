@@ -1,1 +1,2 @@
-# Python 3.10+ standard library only.
+# No third-party dependencies: Python 3.10+ standard library only.
+# Kept for course convention; `pip install -r requirements.txt` is a no-op.

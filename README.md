@@ -1,18 +1,21 @@
 # NSC Layer-Order Tilt Scoring Framework
 
-CS5491 milestone. This CPU-only study asks whether layer order improves architecture ranking over original Neural Spectral Capacity (NSC). It compares a ridge fit with 16 position weights, a historical single-parameter tilt (β = +0.67), and a size-depth orthogonalized tilt (β = −1.59). The ablation sets β to zero and returns original NSC. The evaluator uses archived PPL, GLUE, BLEU and Avg8 outcomes. No model training, checkpoints or API credentials are needed.
+**Submission:** repository `https://github.com/bmmbll1881/nsc-starter`, tag `final` (the commit hash is shown on the repository's tag page). The written report `CS5491_Final_Report.pdf` is submitted separately; this README documents how to reproduce every number in it. An earlier `milestone` tag holds the same code and results.
+
+CS5491 final project submission. This CPU-only study asks whether layer order improves architecture ranking over original Neural Spectral Capacity (NSC). It compares a ridge fit with 16 position weights, a historical single-parameter tilt (β = +0.67), and a size-depth orthogonalized tilt (β = −1.59). The ablation sets β to zero and returns original NSC. The evaluator uses archived PPL, GLUE, BLEU and Avg8 outcomes. No model training, checkpoints or API credentials are needed.
 
 ## Setup
 
 Use Python 3.10 or newer. The reference run used Python 3.13.14 on Windows with an Intel Core i7-12700H. All commands use the standard library.
 
 ```sh
-git clone https://github.com/bmmbll1881-creator/nsc-starter.git
+git clone https://github.com/bmmbll1881/nsc-starter.git
 cd nsc-starter
+git checkout final
 python -m venv .venv
 ```
 
-Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS/Linux. Run the remaining commands from the repository root.
+Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS/Linux. Run the remaining commands from the repository root. There are no third-party dependencies: `requirements.txt` is a placeholder, so `pip install -r requirements.txt` is a no-op.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -21,9 +24,9 @@ python check_starter.py
 python verify_upstream_configs.py
 ```
 
-`prepare_data.py` downloads the pinned FlexiBERT benchmark and 44 BLEU-labeled HAT configuration files. The HAT analyses deduplicate the configurations to 37. Setup typically takes a few seconds plus network time. `check_starter.py` prints `PASS` after checking the MP integral, the reorder and resource controls, rank ties, selection, and hashes for the 200-architecture course panel. `verify_upstream_configs.py` downloads the revision-pinned Archai archive and prints `200 GPT-2 configurations checked, 0 mismatches` for the field-by-field comparison in §1.2.1. This took about 3 s including the download on the reference machine. The course and external LTS JSON inputs are already included under `data/`.
+`prepare_data.py` downloads the pinned FlexiBERT benchmark and 44 BLEU-labeled HAT configuration files. The HAT analyses deduplicate the configurations to 37. Setup typically takes a few seconds plus network time. Both downloads are revision-pinned and hash-checked; `data/BERT_benchmark.json` and `data/hat/` are generated, not committed. If `raw.githubusercontent.com` is unreachable from your network, `prepare_data.py` fails and `hat_experiment.py`, `flexibert_experiment.py` and `validate_final_method.py` then stop with `FileNotFoundError`; fetch `BERT_benchmark.json` from the commit recorded in `prepare_data.py` through a mirror and verify it against the `FLEXIBERT_SHA256` constant there. `check_starter.py` prints `PASS` after checking the MP integral, the reorder and resource controls, rank ties, selection, and hashes for the 200-architecture course panel. `verify_upstream_configs.py` downloads the revision-pinned Archai archive and prints `200 GPT-2 configurations checked, 0 mismatches` for the field-by-field comparison in §1.2.1. This took about 3 s including the download on the reference machine. The course and external LTS JSON inputs are already included under `data/`.
 
-## Reproduce the milestone
+## Reproduce every reported result
 
 ```sh
 python draw_method_development.py
@@ -45,12 +48,14 @@ python report_checks.py
 | --- | --- | --- |
 | Method diagram | `draw_method_development.py` writes `results/method_development.svg`, a redraw of the method stages. | Five stages, under 1 s. |
 | ResNSC implementation | `compare_with_resnsc.py` writes `resnsc_head_to_head.json`. | ResNSC implementation check within 0.5% of the published 121M and 374M scores, about 55 to 62 s. |
-| Course panel and historical fits | `fit_depth_weights.py` prints ridge, polynomial, cross-validation and bootstrap results. The three `evaluate.py` commands save rank metrics and all eight budget and top-k combinations. `report_checks.py` records full reversals. | Ridge CV ρ 0.8917–0.9606. On development, historical ρ 0.971161, final ρ 0.970933 and NSC ρ 0.969745. At 10M/k=1, final PPL 37.60 versus NSC 39.54. Final-split frozen rho 0.965329. Full reversal changes 200/200 historical scores and 0/200 NSC scores. Fitting about 48 to 65 s, each evaluation under 2 s. |
+| Course panel and historical fits | `fit_depth_weights.py` prints ridge, polynomial, cross-validation and bootstrap results. The three `evaluate.py` commands save rank metrics and all eight budget and top-k combinations. `report_checks.py` records full reversals. | Ridge CV ρ 0.8917–0.9606. On development, historical ρ 0.971161, final-method ρ 0.970933 and NSC ρ 0.969745. On development at 10M/k=1, the final method reaches PPL 37.60 versus NSC 39.54. Final-split frozen ρ 0.965329. Full reversal changes 200/200 historical scores and 0/200 NSC scores. Fitting about 48 to 65 s, each evaluation under 2 s. |
 | External language models | `check_external_generalization.py` writes `external_generalization_results.json` for the historical tilt. `validate_final_method.py` writes `validation_final_method.json` for the final method. | Five panels with 200, 200, 183, 98 and 45 architectures. Historical GPT-2/LM1B ρ 0.984889 and final 0.98372. About 25 s and 2 s, respectively. |
 | Paper comparisons and calibration | `compare_with_resnsc.py`, `paper_2610_30823_comparison.py` and `decoupling_experiment.py` write `resnsc_head_to_head.json`, `paper_2610_30823_results.json` and `decoupling_results.json`. `report_checks.py` includes the 200-record GPT-2 ranks, the two development plateaus, measured outcomes by allocation and the LoNAS budget summary. | Combined final GPT-2 ρ 0.967434 and τ_b 0.847538. Historical tilt places Reverse first at both sizes and ranks 0/8 LoNAS pairs correctly. Paper comparison under 2 s, decoupling about 27 s. Development plateaus: -1.59 to -1.54 and -0.74 to -0.68. |
 | Reversal and LoNAS | `report_checks.py` writes `results/report_checks.json`. `validate_final_method.py` checks reversals and LoNAS. | Forward-minus-reverse final scores +14,502.843 and +59,698.519. Final LoNAS 8/8 and ρ 0.973. Under 2 s each. |
 | HAT and FlexiBERT | `hat_experiment.py` prints per-task scores. `flexibert_experiment.py` writes `flexibert_results.json`. Use those with the final external and paper results above. | 37 HAT configurations, mean ρ 0.938 for all three methods. FlexiBERT Xavier NSC ρ 0.88429 and final 0.89416. Under 2 s each. |
 | Local reorder sensitivity | `report_checks.py` also writes adjacent-swap, window and random reorder sensitivity. | Adjacent unchanged 66.7% and 73.9%, pooled windows 37.8% and 42.6%. Seeded random unchanged 5.0% and 1.67%, with median relative changes 0.238 and 0.236. |
+
+Every number in the report follows from these artifacts: Table 1 from `check_starter.py`, Table 2 from `results/development.json` and `results/final.json` (matched pairs 180 development and 185 final, 4,950 pairs per split), and Tables 3 and 4 from the `selection` block of `results/final.json`. Total wall time for the full sequence is about three minutes on the reference machine.
 
 The commands use recorded outcomes for evaluation and simulated selection. Published comparison data are attributed below.
 
